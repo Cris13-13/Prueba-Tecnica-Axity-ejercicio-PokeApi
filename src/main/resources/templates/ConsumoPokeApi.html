@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>PokeApi</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    </head>
+    <body>
+        <div class="container">
+            <h1>Pokemones</h1>
+
+            <div class="row g-2 justify-content-center">
+                <div class="col-md-5">
+                    <input id="nombre" type="text" class="form-control" placeholder="Nombre del pokemon">
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-success" onclick="buscarporNombre()">Buscar por nombre</button>
+                </div>
+                <div class="col-md-4">
+                    <button type="button" class="btn btn-primary" onclick="buscarporId()">Buscar por id</button>
+                </div>
+            </div>
+
+            <div id ="ficha" class="card mx-auto" style="width: 18rem; display: none">
+                <img id="imagen"  class="card-img-top" alt="imagenpokemon">
+                <div class="card-body text-center">
+                    <h5 id="nombrePokemon" class="card-title"></h5>
+                    <p id="tipos" class="mb-1"></p>
+                    <p id="datos" class="mb-1"></p>
+                    <button class="btn btn-primary" onclick="verDetalles()">Detalles</button>
+                </div>
+            </div>
+
+
+            <div class="modal fade" id="modalDetalles" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Detalles</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body" id="infoDetalles"></div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+
+
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+        
+        <script>
+            let pokemonActual = null;
+            async function buscarporNombre(){
+                const nombre = document.getElementById('nombre').value.trim().toLowerCase();
+                if(!nombre) return alert('No escribiste');
+                await obtenerPokemon(nombre);
+            }
+            
+            async function buscarporId(){
+                const id = Math.floor(Math.random()*150)+1;
+                await obtenerPokemon(id);
+            }
+            
+            async function obtenerPokemon(param){
+                try{
+                    const res = await fetch('/api/pokemon/' + param);
+                    if(!res.ok) throw new Error('No encontrado');
+                    pokemonActual = await res.json();
+                    mostrarFicha(pokemonActual);
+                }catch(e){
+                    alert('no se encontro el pokemon')
+                }
+            }
+            
+            function mostrarFicha(p){
+                document.getElementById('nombrePokemon').textContent = p.name.chartAt(0).toUpperCase()+p.name.slice(1);
+            }
+            
+        </script>
+        
+    </body>
+</html>
