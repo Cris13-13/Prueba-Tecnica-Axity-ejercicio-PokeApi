@@ -54,41 +54,56 @@
 
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
-        
+
         <script>
-            let pokemonActual = null;
-            async function buscarporNombre(){
-                const nombre = document.getElementById('nombre').value.trim().toLowerCase();
-                if(!nombre) return alert('No escribiste');
-                await obtenerPokemon(nombre);
-            }
-            
-            async function buscarporId(){
-                const id = Math.floor(Math.random()*150)+1;
-                await obtenerPokemon(id);
-            }
-            
-            async function obtenerPokemon(param){
-                try{
-                    const res = await fetch('/api/pokemon/' + param);
-                    if(!res.ok) throw new Error('No encontrado');
-                    pokemonActual = await res.json();
-                    mostrarFicha(pokemonActual);
-                }catch(e){
-                    alert('no se encontro el pokemon')
-                }
-            }
-            
-            function mostrarFicha(fichaPokemon){
-                document.getElementById('imagen').src =
-                        fichaPokemon.sprites.other['official-artwork'].front_default || fichaPokemon.sprites.front_default || 'https://via.placeholder.com/200?text=Sin+imagen';
-                document.getElementById('nombrePokemon').textContent = fichaPokemon.name.charAt(0).toUpperCase()+ fichaPokemon.name.slice(1);
-                document.getElementById('tipos').textContent = 'Tipo: ' + fichaPokemon.types.map(tipo => tipo.type.name).join(', ');
-                document.getElementById('datos').textContent = 'Id: ' + fichaPokemon.id + 'Altura: ' + fichaPokemon.height + 'Peso: ' + fichaPokemon.weight + 'kg';
-                document.getElementById('ficha').style.display = "block";
-            }
-            
+                        let pokemonActual = null;
+                        async function buscarporNombre() {
+                            const nombre = document.getElementById('nombre').value.trim().toLowerCase();
+                            if (!nombre)
+                                return alert('No escribiste');
+                            await obtenerPokemon(nombre);
+                        }
+
+                        async function buscarporId() {
+                            const id = Math.floor(Math.random() * 150) + 1;
+                            await obtenerPokemon(id);
+                        }
+
+                        async function obtenerPokemon(param) {
+                            try {
+                                const res = await fetch('/api/pokemon/' + param);
+                                if (!res.ok)
+                                    throw new Error('No encontrado');
+                                pokemonActual = await res.json();
+                                mostrarFicha(pokemonActual);
+                            } catch (e) {
+                                alert('no se encontro el pokemon')
+                            }
+                        }
+
+                        function mostrarFicha(fichaPokemon) {
+                            document.getElementById('imagen').src =
+                                    fichaPokemon.sprites.other['official-artwork'].front_default || fichaPokemon.sprites.front_default || 'https://via.placeholder.com/200?text=Sin+imagen';
+                            document.getElementById('nombrePokemon').textContent = fichaPokemon.name.charAt(0).toUpperCase() + fichaPokemon.name.slice(1);
+                            document.getElementById('tipos').textContent = 'Tipo: ' + fichaPokemon.types.map(tipo => tipo.type.name).join(', ');
+                            document.getElementById('datos').textContent = 'Id: ' + fichaPokemon.id + 'Altura: ' + fichaPokemon.height + 'Peso: ' + fichaPokemon.weight + 'kg';
+                            document.getElementById('ficha').style.display = "block";
+                        }
+
+                        function verDetalles() {
+                            const pokemonA = pokemonActual;
+                            if (!pokemonA)
+                                return;
+                            document.getElementById('infoDetalles').innerHTML =
+                                    '<p><strong>Experiencia: </strong>' + (pokemonA.base_experience ?? 'N/A') + '</p>' +
+                                    '<p><strong>Habilidades: </strong>' + pokemonA.abilities.map(a => a.ability.name).join(', ') + '</p>' +
+                                    '<p><strong>Estadisticas: </strong></p>' +
+                                    '<ul>' + pokemonA.stats.map(e => '<li>' + e.stat.name + ': ' + e.base_stat + '</li>').join('') + '</ul>';
+                            new bootstrap.Modal(document.getElementById('modalDetalles')).show();
+                        }
+
+
         </script>
-        
+
     </body>
 </html>
