@@ -79,8 +79,13 @@
                 }
             }
             
-            function mostrarFicha(p){
-                document.getElementById('nombrePokemon').textContent = p.name.charAt(0).toUpperCase()+p.name.slice(1);
+            function mostrarFicha(fichaPokemon){
+                document.getElementById('imagen').src =
+                        fichaPokemon.sprites.other['official-artwork'].front_default || fichaPokemon.sprites.front_default || 'https://via.placeholder.com/200?text=Sin+imagen';
+                document.getElementById('nombrePokemon').textContent = fichaPokemon.name.charAt(0).toUpperCase()+ fichaPokemon.name.slice(1);
+                document.getElementById('tipos').textContent = 'Tipo: ' + fichaPokemon.types.map(tipo => tipo.type.name).join(', ');
+                document.getElementById('datos').textContent = 'Id: ' + fichaPokemon.id + 'Altura: ' + fichaPokemon.height + 'Peso: ' + fichaPokemon.weight + 'kg';
+                document.getElementById('ficha').style.display = "block";
             }
             
         </script>
